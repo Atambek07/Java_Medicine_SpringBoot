@@ -1,0 +1,431 @@
+{
+  "info": {
+    "name": "ЛР 5. Библиотека",
+    "description": "Коллекция HTTP-запросов для лабораторной работы № 5 «HTTP, JSON и Postman» по дисциплине «Проектирование ПО на основе структурного шаблона (PCMEF)».\nУчебный сервер «Библиотека API»: https://postman-library-open-test.kopzhasharovazamat.dev/\nПеред использованием замените значение переменной baseUrl на имя своей библиотеки — фамилию латиницей маленькими буквами (например, asanov, ivanov). В одной группе с одинаковыми фамилиями добавляйте букву имени через дефис (asanov-b).\nВсе запросы заданий 1–7 сохранены под понятными именами. Коллекция экспортирована в формате Postman Collection Format v2.1.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "11111111-1111-1111-1111-111111111111"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://postman-library-open-test.kopzhasharovazamat.dev/ivanov",
+      "type": "string",
+      "description": "Базовый адрес вашей библиотеки. Замените ivanov на свою фамилию латиницей (строчные буквы)."
+    }
+  ],
+  "item": [
+    {
+      "name": "Задание 1. Список книг",
+      "description": "GET /books — получить все книги библиотеки. Ожидаемый код 200 OK, ответ — массив JSON. Тот же адрес можно открыть в браузере для сравнения.",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/books"
+      },
+      "response": []
+    },
+    {
+      "name": "Задание 2. Книга по id 3",
+      "description": "GET /books/3 — получить одну книгу по id. Ожидаемый код 200 OK. У книги 3 опечатка в году издания (исправляется в задании 7).",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/books/3"
+      },
+      "response": [
+        {
+          "name": "Успешный ответ (200 OK)",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n    \"id\": 3,\n    \"title\": \"Плаха\",\n    \"author\": \"Чингиз Айтматов\",\n    \"year\": 1986,\n    \"available\": true\n}"
+        }
+      ]
+    },
+    {
+      "name": "Задание 2. Книга по id 10 (ошибка 404)",
+      "description": "GET /books/10 — запросить несуществующую книгу. Ожидаемый код 404 Not Found с сообщением об ошибке.",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/books/10"
+      },
+      "response": [
+        {
+          "name": "Книга не найдена (404 Not Found)",
+          "status": "Not Found",
+          "code": 404,
+          "body": "{\n    \"error\": \"Книга с id 10 не найдена\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Задание 3. Книги автора Чингиз Айтматов",
+      "description": "GET /books?author=Чингиз%20Айтматов — книги одного автора через параметр запроса. Ожидаемый код 200 OK.",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/books?author=Чингиз%20Айтматов"
+      },
+      "response": []
+    },
+    {
+      "name": "Задание 3. Книги автора Лев Толстой",
+      "description": "GET /books?author=Лев%20Толстой — книги автора, которого нет в библиотеке. Ожидаемый код 200 OK и пустой массив (не 404, так как ресурс /books существует, подходящих книг просто нет).",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/books?author=Лев%20Толстой"
+      },
+      "response": []
+    },
+    {
+      "name": "Задание 3. Статистика библиотеки",
+      "description": "GET /books/stats — сколько книг всего и сколько в наличии. Ожидаемый код 200 OK, ответ {\"total\":4,\"available\":3} в исходном состоянии.",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/books/stats"
+      },
+      "response": [
+        {
+          "name": "Статистика (200 OK)",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n    \"total\": 4,\n    \"available\": 3\n}"
+        }
+      ]
+    },
+    {
+      "name": "Задание 4. Добавить книгу (POST)",
+      "description": "POST /books — создать новую книгу. Тело — JSON книги, заголовок Content-Type: application/json добавляется Postman автоматически при Body → raw → JSON. Ожидаемый код 201 Created, заголовок Location с адресом новой книги.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Первый учитель\",\n  \"author\": \"Чингиз Айтматов\",\n  \"year\": 1962\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/books"
+      },
+      "response": [
+        {
+          "name": "Книга создана (201 Created)",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Location",
+              "value": "/ivanov/books/5"
+            }
+          ],
+          "body": "{\n    \"id\": 5,\n    \"title\": \"Первый учитель\",\n    \"author\": \"Чингиз Айтматов\",\n    \"year\": 1962,\n    \"available\": true\n}"
+        }
+      ]
+    },
+    {
+      "name": "Задание 5. 400 — год 3000",
+      "description": "POST /books с некорректным годом (3000 > 2026). Ожидаемый код 400 Bad Request.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Тополёк мой в красной косынке\",\n  \"author\": \"Чингиз Айтматов\",\n  \"year\": 3000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/books"
+      },
+      "response": [
+        {
+          "name": "Неверный год (400 Bad Request)",
+          "status": "Bad Request",
+          "code": 400,
+          "body": "{\n    \"error\": \"Поле year должно быть от 0 до 2026 (0 — год неизвестен)\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Задание 5. 400 — пустое название",
+      "description": "POST /books с пустым полем title (\"\"). Ожидаемый код 400 Bad Request.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"author\": \"Чингиз Айтматов\",\n  \"year\": 1962\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/books"
+      },
+      "response": []
+    },
+    {
+      "name": "Задание 5. 400 — нет поля author",
+      "description": "POST /books без обязательного поля author. Ожидаемый код 400 Bad Request.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Плаха\",\n  \"year\": 1986\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/books"
+      },
+      "response": []
+    },
+    {
+      "name": "Задание 5. 400 — год в кавычках",
+      "description": "POST /books, где year — строка (\"1963\" вместо числа 1963). Ожидаемый код 400 Bad Request.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Плаха\",\n  \"author\": \"Чингиз Айтматов\",\n  \"year\": \"1963\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/books"
+      },
+      "response": []
+    },
+    {
+      "name": "Задание 5. 400 — одинарные кавычки",
+      "description": "POST /books с некорректным JSON: ключи и строки в одинарных кавычках. Ожидаемый код 400 Bad Request (ошибка разбора JSON).",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{'title': 'Плаха', 'author': 'Чингиз Айтматов', 'year': 1986}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/books"
+      },
+      "response": []
+    },
+    {
+      "name": "Задание 5. 400 — запятая после последнего поля",
+      "description": "POST /books с запятой после последнего поля в JSON (недопустимо). Ожидаемый код 400 Bad Request.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Плаха\",\n  \"author\": \"Чингиз Айтматов\",\n  \"year\": 1986,\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/books"
+      },
+      "response": []
+    },
+    {
+      "name": "Задание 5. 415 — неверный Content-Type (Text вместо JSON)",
+      "description": "POST /books с правильным JSON, но в Postman в Body выбран тип Text вместо JSON (Content-Type не application/json). Ожидаемый код 415 Unsupported Media Type.",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Плаха\",\n  \"author\": \"Чингиз Айтматов\",\n  \"year\": 1986\n}",
+          "options": {
+            "raw": {
+              "language": "text"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/books"
+      },
+      "response": []
+    },
+    {
+      "name": "Задание 6. GET /book (опечатка в пути)",
+      "description": "GET /book — адрес без буквы s (нет такого ресурса). Ожидаемый код 404 Not Found.",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/book"
+      },
+      "response": []
+    },
+    {
+      "name": "Задание 6. DELETE /books (без id)",
+      "description": "DELETE /books — метод DELETE не подходит для адреса без id. Ожидаемый код 405 Method Not Allowed, заголовок Allow: GET, POST.",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/books"
+      },
+      "response": [
+        {
+          "name": "Метод не разрешён (405 Method Not Allowed)",
+          "status": "Method Not Allowed",
+          "code": 405,
+          "header": [
+            {
+              "key": "Allow",
+              "value": "GET, POST"
+            }
+          ],
+          "body": "{\n    \"error\": \"Метод DELETE не подходит для /ivanov/books. Можно: GET, POST\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Задание 6. GET /books/abc",
+      "description": "GET /books/abc — id не является числом. Ожидаемый код 404 Not Found.",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/books/abc"
+      },
+      "response": []
+    },
+    {
+      "name": "Задание 7. Исправить книгу 3 (PUT)",
+      "description": "PUT /books/3 — заменить книгу целиком (полный объект с годом 1986). Ожидаемый код 200 OK. Подсказка: PUT заменяет объект полностью, если не указать year, сервер запишет 0.",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Плаха\",\n  \"author\": \"Чингиз Айтматов\",\n  \"year\": 1986\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/books/3"
+      },
+      "response": [
+        {
+          "name": "Книга обновлена (200 OK)",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n    \"id\": 3,\n    \"title\": \"Плаха\",\n    \"author\": \"Чингиз Айтматов\",\n    \"year\": 1986,\n    \"available\": true\n}"
+        }
+      ]
+    },
+    {
+      "name": "Задание 7. Удалить добавленную книгу (204)",
+      "description": "DELETE /books/{id} — удалить книгу, добавленную в задании 4 (подставить её id, например 5). Первый запрос возвращает 204 No Content без тела.",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/books/5"
+      },
+      "response": [
+        {
+          "name": "Книга удалена (204 No Content)",
+          "status": "No Content",
+          "code": 204,
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Задание 7. Удалить повторно (404)",
+      "description": "DELETE /books/{id} тот же запрос второй раз — книга уже удалена, ожидаемый код 404 Not Found.",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/books/5"
+      },
+      "response": [
+        {
+          "name": "Книга уже удалена (404 Not Found)",
+          "status": "Not Found",
+          "code": 404,
+          "body": "{\n    \"error\": \"Книга с id 5 не найдена\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Задание 7. Статистика после изменений",
+      "description": "GET /books/stats — после добавления одной книги и её удаления снова должно быть 4 книги, 3 в наличии (при условии, что в задании 4 добавлена одна книга).",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/books/stats"
+      },
+      "response": [
+        {
+          "name": "Статистика (200 OK)",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n    \"total\": 4,\n    \"available\": 3\n}"
+        }
+      ]
+    }
+  ]
+}

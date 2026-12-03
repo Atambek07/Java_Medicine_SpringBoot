@@ -1,0 +1,635 @@
+{
+  "info": {
+    "name": "ЛР 8. Аптека API — сервис и правила",
+    "description": "Коллекция HTTP-запросов для лабораторной работы № 8 «Модель: сервис и правила» по дисциплине «Проектирование ПО на основе структурного шаблона (PCMEF)». Вариант 1 — Medicine (аптека). Spring Boot-сервер: http://localhost:8080. Папки: «ЛР 6 — GET», «ЛР 7 — POST/PUT/DELETE», «ЛР 8 — сервис и правила». Папку «ЛР 8» запускать на свежем сервере: stats до продажи 19450.0, после sell?count=10 — 19000.0, count 5. Формат Postman Collection v2.1.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "88888888-8888-4888-8888-888888888888"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string",
+      "description": "Базовый адрес локального Spring Boot-сервера аптеки."
+    }
+  ],
+  "item": [
+    {
+      "name": "ЛР 6 — GET",
+      "description": "Чтение данных. Выполнять после запуска сервера. Начальное состояние: 5 лекарств, stats = 19450.0, count = 5.",
+      "item": [
+        {
+          "name": "Проверка сервера /hello",
+          "description": "GET /hello — проверка, что сервер запустился. Ожидается 200 и текст «Привет! Сервер аптеки работает.».",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/hello"
+          },
+          "response": [
+            {
+              "name": "Сервер работает (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "Привет! Сервер аптеки работает."
+            }
+          ]
+        },
+        {
+          "name": "Все лекарства",
+          "description": "GET /medicines — все лекарства склада. Ожидается 200 и массив из 5 объектов. У лекарства id 1 quantity = 90 (10 упаковок продано в конструкторе сервиса).",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/medicines"
+          },
+          "response": [
+            {
+              "name": "Список лекарств (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Парацетамол\",\n    \"manufacturer\": \"Фармак\",\n    \"price\": 45.0,\n    \"quantity\": 90,\n    \"prescription\": false\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Ибупрофен\",\n    \"manufacturer\": \"Хемофарм\",\n    \"price\": 60.0,\n    \"quantity\": 50,\n    \"prescription\": false\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Амоксициллин\",\n    \"manufacturer\": \"Фармак\",\n    \"price\": 120.0,\n    \"quantity\": 30,\n    \"prescription\": false\n  },\n  {\n    \"id\": 4,\n    \"name\": \"Нурофен\",\n    \"manufacturer\": \"Рекитт Бенкейзер\",\n    \"price\": 90.0,\n    \"quantity\": 20,\n    \"prescription\": false\n  },\n  {\n    \"id\": 5,\n    \"name\": \"Аспирин\",\n    \"manufacturer\": \"Байер\",\n    \"price\": 35.0,\n    \"quantity\": 200,\n    \"prescription\": false\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Лекарства производителя Фармак",
+          "description": "GET /medicines?manufacturer=Фармак — фильтр по производителю без учёта регистра. Ожидается 200 и 2 лекарства (Парацетамол и Амоксициллин).",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/medicines?manufacturer=Фармак"
+          },
+          "response": [
+            {
+              "name": "Найдено 2 лекарства (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Парацетамол\",\n    \"manufacturer\": \"Фармак\",\n    \"price\": 45.0,\n    \"quantity\": 90,\n    \"prescription\": false\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Амоксициллин\",\n    \"manufacturer\": \"Фармак\",\n    \"price\": 120.0,\n    \"quantity\": 30,\n    \"prescription\": false\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Лекарство по id 1",
+          "description": "GET /medicines/1 — одно лекарство по id. Ожидается 200. quantity = 90: в конструкторе сервиса продано 10 из 100 упаковок.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/1"
+          },
+          "response": [
+            {
+              "name": "Лекарство найдено (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Парацетамол\",\n  \"manufacturer\": \"Фармак\",\n  \"price\": 45.0,\n  \"quantity\": 90,\n  \"prescription\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Лекарство по id 999 (404)",
+          "description": "GET /medicines/999 — несуществующий id. Ожидается 404 Not Found без тела.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/999"
+          },
+          "response": [
+            {
+              "name": "Не найдено (404 Not Found)",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Стоимость склада",
+          "description": "GET /medicines/stats — сумма price*quantity по всем лекарствам. На свежем сервере ожидается 19450.0. После продажи 10 упаковок id 1 станет 19000.0.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/stats"
+          },
+          "response": [
+            {
+              "name": "Стоимость склада (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "19450.0"
+            }
+          ]
+        },
+        {
+          "name": "Количество лекарств",
+          "description": "GET /medicines/count — число лекарств (не упаковок). Ожидается 5; действие sell это значение не меняет.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/count"
+          },
+          "response": [
+            {
+              "name": "Количество (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ЛР 7 — POST/PUT/DELETE",
+      "description": "Создание, изменение и удаление. Выполнять по порядку: данные хранятся в памяти. Новый объект получит id 6, если до этого ничего не создавали и не удаляли.",
+      "item": [
+        {
+          "name": "Создать лекарство (201)",
+          "description": "POST /medicines с верными данными. Ожидается 201 Created, заголовок Location: /medicines/6 и созданный объект с id 6.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medicines",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Цитрамон\",\n  \"manufacturer\": \"Фармак\",\n  \"price\": 55.0,\n  \"quantity\": 40\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Создано (201 Created)",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 6,\n  \"name\": \"Цитрамон\",\n  \"manufacturer\": \"Фармак\",\n  \"price\": 55.0,\n  \"quantity\": 40,\n  \"prescription\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Изменить лекарство (200)",
+          "description": "PUT /medicines/6 — замена всех полей. Ожидается 200 OK и объект с новыми значениями; id и prescription не меняются.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medicines/6",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Цитрамон Форте\",\n  \"manufacturer\": \"Фармак\",\n  \"price\": 65.0,\n  \"quantity\": 35\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Изменено (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 6,\n  \"name\": \"Цитрамон Форте\",\n  \"manufacturer\": \"Фармак\",\n  \"price\": 65.0,\n  \"quantity\": 35,\n  \"prescription\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Изменить несуществующее (404)",
+          "description": "PUT /medicines/999 с верными данными. Ожидается 404 Not Found: объекта нет, поэтому до проверки данных дело не доходит.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medicines/999",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Тест\",\n  \"manufacturer\": \"Тест\",\n  \"price\": 1.0,\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Не найдено (404 Not Found)",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Удалить лекарство (204)",
+          "description": "DELETE /medicines/6 — удаление созданного ранее лекарства. Ожидается 204 No Content без тела.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/6"
+          },
+          "response": [
+            {
+              "name": "Удалено (204 No Content)",
+              "status": "No Content",
+              "code": 204,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Повторное удаление (404)",
+          "description": "Повторный DELETE /medicines/6. Ожидается 404 Not Found: удалять уже нечего.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/6"
+          },
+          "response": [
+            {
+              "name": "Не найдено (404 Not Found)",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ЛР 8 — сервис и правила",
+      "description": "Проверка кода 400, действия sell и изменения статистики. Запускать на СВЕЖЕМ сервере и строго по порядку: stats до продажи ожидает 19450.0, после продажи 10 упаковок — 19000.0. Count до и после — 5.",
+      "item": [
+        {
+          "name": "Stats до продажи (19450.0)",
+          "description": "GET /medicines/stats до действия sell. На свежем сервере ожидается 19450.0: 90*45 + 50*60 + 30*120 + 20*90 + 200*35.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/stats"
+          },
+          "response": [
+            {
+              "name": "Стоимость до продажи (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "19450.0"
+            }
+          ]
+        },
+        {
+          "name": "Count до продажи (5)",
+          "description": "GET /medicines/count до действия sell. Ожидается 5 лекарств.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/count"
+          },
+          "response": [
+            {
+              "name": "Количество до продажи (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "5"
+            }
+          ]
+        },
+        {
+          "name": "POST с неверными данными (400)",
+          "description": "POST /medicines с пустым названием. isValid не пропускает пустую строку, поэтому сервис возвращает null, а контроллер — 400 Bad Request без тела. Лекарство не создаётся.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medicines",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"manufacturer\": \"Фармак\",\n  \"price\": 45.0,\n  \"quantity\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Неверные данные (400 Bad Request)",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "PUT с неверными данными (400)",
+          "description": "PUT /medicines/2 с отрицательной ценой. Ожидается 400 Bad Request; лекарство 2 остаётся с price = 60.0 и quantity = 50. Сервис сначала проверяет данные и только потом вызывает сеттеры.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medicines/2",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ибупрофен\",\n  \"manufacturer\": \"Хемофарм\",\n  \"price\": -5,\n  \"quantity\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Неверные данные (400 Bad Request)",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Sell успех: count=10 (200)",
+          "description": "POST /medicines/1/sell?count=10 — продажа 10 упаковок. Ожидается 200 OK, quantity уменьшается с 90 до 80. Stats после этого станет 19000.0.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/1/sell?count=10"
+          },
+          "response": [
+            {
+              "name": "Продажа выполнена (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Парацетамол\",\n  \"manufacturer\": \"Фармак\",\n  \"price\": 45.0,\n  \"quantity\": 80,\n  \"prescription\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Stats после продажи (19000.0)",
+          "description": "GET /medicines/stats после продажи 10 упаковок id 1. Ожидается 19000.0: 19450.0 − 45.0*10.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/stats"
+          },
+          "response": [
+            {
+              "name": "Стоимость после продажи (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "19000.0"
+            }
+          ]
+        },
+        {
+          "name": "Count после продажи (5)",
+          "description": "GET /medicines/count после sell. Ожидается 5: действие уменьшает остаток, но не удаляет лекарство.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/count"
+          },
+          "response": [
+            {
+              "name": "Количество после продажи (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "5"
+            }
+          ]
+        },
+        {
+          "name": "Sell: не хватает упаковок (400)",
+          "description": "POST /medicines/1/sell?count=1000. На складе 80 упаковок, запрошено 1000. Medicine.sell возвращает false → 400 Bad Request, остаток не меняется.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/1/sell?count=1000"
+          },
+          "response": [
+            {
+              "name": "Не хватает упаковок (400 Bad Request)",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Sell: count=0 (400)",
+          "description": "POST /medicines/1/sell?count=0. count должен быть больше нуля, поэтому Medicine.sell возвращает false → 400 Bad Request.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/1/sell?count=0"
+          },
+          "response": [
+            {
+              "name": "Недопустимый count (400 Bad Request)",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Sell: несуществующий id (404)",
+          "description": "POST /medicines/999/sell?count=1. Сначала findById: лекарства нет → 404 Not Found. Проверка count уже не выполняется.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/999/sell?count=1"
+          },
+          "response": [
+            {
+              "name": "Лекарство не найдено (404 Not Found)",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Sell без параметра count (400)",
+          "description": "POST /medicines/1/sell без ?count. @RequestParam int count обязателен, поэтому Spring отвечает 400 Bad Request: Required request parameter 'count' for method parameter type int is not present.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/1/sell"
+          },
+          "response": [
+            {
+              "name": "Нет обязательного параметра (400 Bad Request)",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

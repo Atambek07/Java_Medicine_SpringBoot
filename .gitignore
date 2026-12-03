@@ -1,0 +1,28 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+*.swp.p
+*.bak
+*.pre-boundary
+
+# Office lock files
+.~lock.*#
+.~*
+~$*
+
+# Build output
+out/
+target/
+build/
+.gradle/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Frontend
+node_modules/
+dist/
