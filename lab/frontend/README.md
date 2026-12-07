@@ -1,95 +1,92 @@
-# Фронтенд для API ЛР 8 («Аптека»)
+# Аптечный склад — веб-интерфейс к API ЛР 6–10
 
-Независимый SPA на **React 19 + Vite + TypeScript** для веб-API аптеки (Spring Boot, `http://localhost:8080`).
+Одностраничное приложение на **React 19 + Vite + TypeScript** без UI-библиотек.
+Работает поверх Spring Boot-сервера `lab/lr10` и использует все его эндпоинты:
+лекарства, аптеки, связь «один ко многим», продажу, статистику и сообщения об ошибках.
 
-## Стек
+![Рабочий экран](../../docs/img/desktop.png)
 
-| Пакет | Версия | Назначение |
-|-------|--------|------------|
-| react | ^19.3.1 | UI |
-| react-dom | ^19.3.1 | Рендеринг в браузер |
-| typescript | ~5.8.0 | Проверка типов |
-| vite | ^6.4.0 | Сборка и dev-сервер |
-| @vitejs/plugin-react | ^4.7.0 | Плагин React для Vite |
-| @types/react | ^19.3.3 | Типы React |
-| @types/react-dom | ^19.3.0 | Типы React DOM |
+## Запуск
 
-UI-библиотеки не используются. Все стили — свои (`src/styles.css`, CSS-переменные).
+```bash
+# 1. Сервер (терминал 1)
+cd lab/lr10 && mvn spring-boot:run
+
+# 2. Интерфейс (терминал 2)
+cd lab/frontend && npm ci && npm run dev
+# → http://localhost:5173
+```
+
+Запросы идут на `/api/...`, Vite-прокси переписывает их на `http://localhost:8080`.
+Если сервер на другом порту: `API_TARGET=http://localhost:8081 npm run dev`.
+Сборка: `npm run build` (сначала `tsc`, потом Vite), просмотр сборки: `npm run preview`.
+
+## Что умеет
+
+| Возможность | Как устроено |
+|---|---|
+| Стоимость склада, число наименований и упаковок, позиции на исходе | `GET /medicines/stats`, `GET /medicines/count`, подробные ответы |
+| Аптеки слева с числом лекарств | `GET /pharmacies`; выбор аптеки — запрос связи `GET /pharmacies/{id}/medicines` |
+| Поиск по производителю | `GET /medicines?manufacturer=…` с задержкой 250 мс; работает вместе с фильтром по аптеке |
+| Таблица с сортировкой по любой колонке и полосой остатка | янтарная — меньше 25 уп., красная — 0 |
+| Этикетка лекарства справа | подробный ответ ЛР 9–10: `totalValue`, аптека; адрес `#m4` открывает карточку по ссылке |
+| Продажа с быстрым выбором 1/5/10/все и суммой к оплате | `POST /medicines/{id}/sell?count=N` |
+| Добавление, изменение, удаление лекарства и аптеки | POST/PUT/DELETE; текст ошибки берётся из `{"error": "…"}` сервера |
+| Автообновление | раз в 15 с, только пока вкладка открыта; индикатор «API на связи, обновлено N с назад» |
+| Выгрузка таблицы в CSV | открывается в Excel (UTF-8 с BOM, разделитель `;`) |
+| Мобильная версия | аптеки — лентой сверху, этикетка — шторкой снизу |
+
+Правила данных проверяет только сервер: форма отправляет значения как есть и показывает
+его сообщение («Цена не может быть отрицательной», «Аптека с id 9 не найдена»).
+Так правила не расходятся между фронтом и бэкендом.
+
+## Клавиши
+
+| Клавиша | Действие |
+|---|---|
+| `Ctrl` + `K` | палитра команд: «продать аспирин», «Неман», «csv» |
+| `/` | поиск по производителю |
+| `J` / `K` или `↓` / `↑` | следующая / предыдущая строка |
+| `S` | продать выбранное |
+| `E` | изменить выбранное |
+| `Delete` | удалить выбранное |
+| `N` | новое лекарство |
+| `P` | новая аптека |
+| `R` | обновить данные |
+| `Esc` | закрыть окно или снять выбор |
+
+Клавиши работают и в русской раскладке (`Ы` = `S`, `У` = `E` и т. д.).
 
 ## Структура
 
 ```
-lab/frontend/
-├── package.json, package-lock.json, tsconfig.json, tsconfig.node.json, vite.config.ts
-├── index.html, .gitignore, .env.example
-├── public/favicon.svg
-├── src/main.tsx, App.tsx, vite-env.d.ts, types.ts, styles.css
-├── src/api/client.ts        # fetch-обёртка request<T>, класс ApiError
-├── src/api/medicines.ts     # клиент API лекарств
-├── src/hooks/usePharmacy.ts # состояние, поиск с дебаунсом, действия
-├── src/components/*         # все компоненты интерфейса
-├── src/utils/format.ts      # форматирование денег/количества/рецепта
-├── docs/FRONTEND_GUIDE.md   # архитектура, поток данных, карта API, ошибки
-├── screenshots/README.md    # какие скриншоты сделать
-└── README.md                # этот файл
+src/
+├── main.tsx                 точка входа
+├── App.tsx                  раскладка, окна, клавиши, палитра, CSV
+├── types.ts                 MedicineShort, MedicineDetails, Pharmacy, тела запросов
+├── api/client.ts            fetch-обёртка request<T>, ApiError, errorText()
+├── api/pharmacy.ts          все эндпоинты ЛР 6–10
+├── hooks/usePharmacy.ts     загрузка, фильтры, автообновление, действия
+├── utils/format.ts          деньги, числа, склонение
+├── styles.css               дизайн-токены и все стили
+└── components/
+    ├── Header.tsx           бренд, статус API, кнопка палитры
+    ├── PharmacyRail.tsx     список аптек (связь ЛР 10)
+    ├── Overview.tsx         стоимость склада и подсчёты
+    ├── MedicineTable.tsx    таблица с сортировкой и полосой остатка
+    ├── MedicineLabel.tsx    подробная карточка в виде аптечной этикетки
+    ├── MedicineForm.tsx     добавить / изменить лекарство
+    ├── PharmacyForm.tsx     добавить аптеку
+    ├── SellDialog.tsx       продажа
+    ├── ConfirmDialog.tsx    подтверждение удаления
+    ├── CommandPalette.tsx   Ctrl+K
+    ├── Dialog.tsx           модальное окно на нативном <dialog>
+    └── ToastStack.tsx       уведомления
 ```
 
-## Запуск
+## Ограничение
 
-Нужны два терминала.
-
-### Терминал 1 — бэкенд (Spring Boot)
-
-В папке `lab/lr8` собрать и запустить сервер на `http://localhost:8080`:
-
-```bash
-cd /home/atambek/Workspace/02_UNIVERSITY_LABS/01_Java_Course/JAVA/p5/lab/lr8
-./mvnw spring-boot:run   # или mvn spring-boot:run
-```
-
-Проверить: `http://localhost:8080/hello` должен вернуть текст.
-
-CORS на бэкенде не менять — фронтенд ходит через Vite-прокси.
-
-### Терминал 2 — фронтенд
-
-```bash
-cd /home/atambek/Workspace/02_UNIVERSITY_LABS/01_Java_Course/JAVA/p5/lab/frontend
-npm install
-npm run dev        # http://localhost:5173
-```
-
-Открыть `http://localhost:5173`. Прокси `/api` → `http://localhost:8080` уже настроен в `vite.config.ts`.
-
-### Переменные окружения
-
-Создать `.env` по `.env.example`:
-
-```bash
-cp .env.example .env
-# VITE_API_BASE_URL=/api   (по умолчанию /api, через прокси на бэкенд)
-```
-
-## Проверка (без постоянного dev-сервера)
-
-```bash
-npm install
-npm run typecheck   # tsc --noEmit — должно быть 0 ошибок
-npm run build       # tsc --noEmit && vite build — exit 0, появляется dist/
-```
-
-После проверки(dev-сервер) убить процесс `vite` / `npm run dev`, если запускали.
-
-## Порты
-
-| Сервис | Порт | Назначение |
-|--------|------|------------|
-| Бэкенд (Spring Boot) | 8080 | API, Swagger UI по `/swagger-ui.html` |
-| Фронтенд (Vite) | 5173 | SPA, прокси `/api` → `8080` |
-
-## Troubleshooting
-
-- **«Сервер недоступен. Запустите Spring Boot на http://localhost:8080»** — бэкенд не запущен или не отвечает на `/hello`. Запустите `lab/lr8`.
-- **404 на `/api/medicines`** — проверьте, что бэкенд слушает 8080, и что Vite-прокси активен (перезапустите `npm run dev` после правок `vite.config.ts`).
-- **Ошибка CORS** — не меняйте CORS на бэкенде; запросы идут через тот же источник (прокси).
-- **typecheck ругается на непUsed переменные** — уберите неиспользуемые импорты/переменные (`strict` + `noUnusedLocals`).
+Список `GET /medicines` по ЛР 9 отдаёт только `{id, name, price}`, а таблице нужны
+остаток и аптека, поэтому интерфейс дозапрашивает `GET /medicines/{id}` для каждой
+позиции параллельно. Для учебного склада это мгновенно; для тысяч позиций
+понадобился бы серверный эндпоинт со страницами подробных ответов.

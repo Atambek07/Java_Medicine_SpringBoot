@@ -1,8 +1,8 @@
 {
   "name": "pharmacy-frontend",
   "private": true,
-  "version": "1.0.0",
-  "description": "Фронтенд для API ЛР 8 (аптека): React 19 + Vite + TypeScript",
+  "version": "2.0.0",
+  "description": "Аптечный склад: интерфейс к веб-API ЛР 6–10 (React 19 + Vite + TypeScript)",
   "type": "module",
   "scripts": {
     "dev": "vite",

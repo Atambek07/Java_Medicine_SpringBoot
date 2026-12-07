@@ -14,5 +14,5 @@ createRoot(rootElement).render(
     <ToastStack>
       <App />
     </ToastStack>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

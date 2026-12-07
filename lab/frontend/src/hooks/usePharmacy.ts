@@ -1,161 +1,144 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from 'react';
-import { medicinesApi } from '../api/medicines.ts';
-import type { Medicine, MedicineRequest } from '../types.ts';
-import { ApiError } from '../api/client.ts';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api } from '../api/pharmacy.ts';
+import { errorText } from '../api/client.ts';
+import type { MedicineDetails, MedicineRequest, Pharmacy, PharmacyRequest } from '../types.ts';
 
-interface PharmacyState {
-  medicines: Medicine[];
-  totalStockValue: number | null;
-  totalCount: number | null;
-  totalQuantity: number;
-  loading: boolean;
-  error: string | null;
-}
+/** Автообновление: раз в 15 с, только пока вкладка видна. */
+const REFRESH_MS = 15_000;
+const SEARCH_DEBOUNCE_MS = 250;
 
-interface PharmacyActions {
+export interface Filters {
   manufacturer: string;
-  setManufacturer: Dispatch<SetStateAction<string>>;
-  refetch: () => Promise<void>;
-  create: (request: MedicineRequest) => Promise<Medicine>;
-  update: (id: number, request: MedicineRequest) => Promise<Medicine>;
-  remove: (id: number) => Promise<void>;
-  sell: (id: number, count: number) => Promise<Medicine>;
+  pharmacyId: number | null;
 }
 
-type Pharmacy = PharmacyState & PharmacyActions;
-
-const DEBOUNCE_MS = 300;
-
-function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.status === 0) {
-      return 'Сервер недоступен. Запустите Spring Boot на http://localhost:8080';
-    }
-    return `Ошибка сервера (${error.status})`;
-  }
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return 'Неизвестная ошибка';
-}
-
-export function usePharmacy(): Pharmacy {
-  const [medicines, setMedicines] = useState<Medicine[]>([]);
-  const [allMedicines, setAllMedicines] = useState<Medicine[]>([]);
-  const [totalStockValue, setTotalStockValue] = useState<number | null>(null);
-  const [totalCount, setTotalCount] = useState<number | null>(null);
+/**
+ * Всё состояние приложения и все обращения к API.
+ *
+ * Список /medicines по ЛР 9 отдаёт только {id, name, price}, а таблице нужны
+ * остаток и аптека. Поэтому после списка запрашиваются подробные ответы
+ * /medicines/{id} параллельно.
+ * shortcut: N+1 запросов; для учебного склада из десятков позиций это мгновенно,
+ * для тысяч позиций нужен серверный эндпоинт со страницами подробных ответов.
+ */
+export function usePharmacy() {
+  const [pharmacies, setPharmacies] = useState<Pharmacy[]>([]);
+  const [medicines, setMedicines] = useState<MedicineDetails[]>([]);
+  const [stockValue, setStockValue] = useState<number | null>(null);
+  const [count, setCount] = useState<number | null>(null);
+  const [visibleIds, setVisibleIds] = useState<Set<number> | null>(null);
+  const [filters, setFilters] = useState<Filters>({ manufacturer: '', pharmacyId: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [manufacturer, setManufacturer] = useState('');
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
 
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Номер последней загрузки: ответы устаревших запросов отбрасываются.
+  const generation = useRef(0);
+  const filtersRef = useRef(filters);
+  filtersRef.current = filters;
 
-  const load = useCallback(
-    async (manuf: string) => {
-      setLoading(true);
-      setError(null);
-      try {
-        // Список для таблицы — с учетом текущего фильтра производителя.
-        const [list, stockValue, count] = await Promise.all([
-          medicinesApi.list(manuf),
-          medicinesApi.stats(),
-          medicinesApi.count(),
-        ]);
-        // Общее количество упаковок на складе считается по полному списку
-        // (без фильтра), чтобы карточки отражали весь склад.
-        const all = manuf ? await medicinesApi.list(null) : list;
-        setAllMedicines(all);
-        setMedicines(list);
-        setTotalStockValue(stockValue);
-        setTotalCount(count);
-      } catch (caught) {
-        setError(errorMessage(caught));
-      } finally {
-        setLoading(false);
+  const load = useCallback(async () => {
+    const my = ++generation.current;
+    const { manufacturer, pharmacyId } = filtersRef.current;
+    try {
+      const [all, pharmacyList, stats, total, byManufacturer, byPharmacy] = await Promise.all([
+        api.medicines.list(),
+        api.pharmacies.list(),
+        api.medicines.stats(),
+        api.medicines.count(),
+        manufacturer.trim() ? api.medicines.list(manufacturer.trim()) : null,
+        pharmacyId !== null ? api.pharmacies.medicines(pharmacyId).catch(() => null) : null,
+      ]);
+      const details = await Promise.all(all.map((m) => api.medicines.get(m.id)));
+      if (my !== generation.current) return;
+
+      let ids = null as Set<number> | null;
+      for (const part of [byManufacturer, byPharmacy]) {
+        if (!part) continue;
+        const next = new Set(part.map((m) => m.id));
+        ids = ids ? new Set([...ids].filter((id: number) => next.has(id))) : next;
       }
-    },
-    []
-  );
+      setMedicines(details);
+      setPharmacies(pharmacyList);
+      setStockValue(stats.totalStockValue);
+      setCount(total);
+      setVisibleIds(ids);
+      setError(null);
+      setUpdatedAt(new Date());
+      // Аптеку удалили с другого устройства — сбросить фильтр.
+      if (pharmacyId !== null && !pharmacyList.some((p) => p.id === pharmacyId)) {
+        setFilters((f) => ({ ...f, pharmacyId: null }));
+      }
+    } catch (e) {
+      if (my === generation.current) setError(errorText(e));
+    } finally {
+      if (my === generation.current) setLoading(false);
+    }
+  }, []);
 
-  // Первичная загрузка.
+  // Смена аптеки — сразу, ввод производителя — с задержкой.
   useEffect(() => {
-    load('');
+    const t = setTimeout(load, filters.manufacturer ? SEARCH_DEBOUNCE_MS : 0);
+    return () => clearTimeout(t);
+  }, [filters, load]);
+
+  // Автообновление и обновление при возвращении на вкладку.
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState === 'visible') load();
+    };
+    const timer = setInterval(tick, REFRESH_MS);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
   }, [load]);
 
-  // Поиск по производителю с дебаунсом 300 мс.
-  useEffect(() => {
-    if (debounceTimer.current !== null) {
-      clearTimeout(debounceTimer.current);
-    }
-    debounceTimer.current = setTimeout(() => {
-      load(manufacturer);
-    }, DEBOUNCE_MS);
-    return () => {
-      if (debounceTimer.current !== null) {
-        clearTimeout(debounceTimer.current);
-      }
-    };
-  }, [load, manufacturer]);
-
-  const refetch = useCallback(() => load(manufacturer), [load, manufacturer]);
-
-  const create = useCallback(
-    async (request: MedicineRequest) => {
-      const created = await medicinesApi.create(request);
-      await load(manufacturer);
-      return created;
-    },
-    [load, manufacturer]
+  const visible = useMemo(
+    () => (visibleIds ? medicines.filter((m) => visibleIds.has(m.id)) : medicines),
+    [medicines, visibleIds],
   );
 
-  const update = useCallback(
-    async (id: number, request: MedicineRequest) => {
-      const updated = await medicinesApi.update(id, request);
-      await load(manufacturer);
-      return updated;
-    },
-    [load, manufacturer]
-  );
+  const medicinesPerPharmacy = useMemo(() => {
+    const map = new Map<number, number>();
+    for (const m of medicines) map.set(m.pharmacyId, (map.get(m.pharmacyId) ?? 0) + 1);
+    return map;
+  }, [medicines]);
 
-  const remove = useCallback(
-    async (id: number) => {
-      await medicinesApi.remove(id);
-      await load(manufacturer);
-    },
-    [load, manufacturer]
-  );
+  const totalPacks = useMemo(() => medicines.reduce((s, m) => s + m.quantity, 0), [medicines]);
 
-  const sell = useCallback(
-    async (id: number, count: number) => {
-      const updated = await medicinesApi.sell(id, count);
-      await load(manufacturer);
-      return updated;
+  /** Выполнить действие и перечитать данные; ошибка пробрасывается вызывающему. */
+  const run = useCallback(
+    async <T,>(action: () => Promise<T>): Promise<T> => {
+      const result = await action();
+      await load();
+      return result;
     },
-    [load, manufacturer]
+    [load],
   );
-
-  const totalQuantity = allMedicines.reduce((sum, item) => sum + item.quantity, 0);
 
   return {
+    pharmacies,
     medicines,
-    totalStockValue,
-    totalCount,
-    totalQuantity,
+    visible,
+    stockValue,
+    count,
+    totalPacks,
+    medicinesPerPharmacy,
+    filters,
+    setFilters,
     loading,
     error,
-    manufacturer,
-    setManufacturer,
-    refetch,
-    create,
-    update,
-    remove,
-    sell,
+    updatedAt,
+    reload: load,
+    createMedicine: (body: MedicineRequest) => run(() => api.medicines.create(body)),
+    updateMedicine: (id: number, body: MedicineRequest) => run(() => api.medicines.update(id, body)),
+    removeMedicine: (id: number) => run(() => api.medicines.remove(id)),
+    sell: (id: number, n: number) => run(() => api.medicines.sell(id, n)),
+    createPharmacy: (body: PharmacyRequest) => run(() => api.pharmacies.create(body)),
+    removePharmacy: (id: number) => run(() => api.pharmacies.remove(id)),
   };
 }
+
+export type PharmacyStore = ReturnType<typeof usePharmacy>;

@@ -40,11 +40,23 @@ lab/
     ├── collection/        # Postman_Collection_LR8_Apteka.json
     ├── scripts/           # smoke_test.sh
     └── screenshots/       # скриншоты для защиты
-├── frontend/              # Лабораторная работа № 8 — независимый фронтенд (React 19 + Vite + TypeScript)
+├── lr9/                   # Лабораторная работа № 9 — представление: DTO и сообщения об ошибках
+│   ├── README.md
+│   ├── src/main/java/kg/kstu/pharmacy/   # + MedicineShort, MedicineDetails, MedicineStats,
+│   │                                      #   ErrorResponse, ApiErrorHandler; check() вместо isValid()
+│   ├── report/            # отчёт с ответами на контрольные вопросы
+│   ├── collection/        # Postman: папки «ЛР 6»–«ЛР 9», 34 запроса с тестами
+│   └── scripts/           # run_collection.py, smoke_test.sh
+├── lr10/                  # Лабораторная работа № 10 — вторая сущность Pharmacy и связь. ИТОГОВЫЙ ПРОЕКТ
+│   ├── README.md
+│   ├── src/main/java/kg/kstu/pharmacy/   # + Pharmacy, PharmacyService, PharmacyController, pharmacyId
+│   ├── src/test/java/...  # 8 тестов MockMvc по всем ЛР 6–10
+│   ├── report/            # чек-лист сдачи, MVC, путь запроса, ответы на вопросы
+│   ├── collection/        # Postman: папки «ЛР 6»–«ЛР 10», 50 запросов с тестами
+│   └── scripts/           # run_collection.py
+└── frontend/              # веб-интерфейс к ЛР 10 (React 19 + Vite + TypeScript)
     ├── README.md
-    ├── docs/FRONTEND_GUIDE.md
-    ├── screenshots/README.md
-    └── src/               # компоненты, API-клиент, хуки, стили
+    └── src/               # компоненты, API-клиент, хук состояния, стили
 ```
 
 ## Готово сейчас
@@ -53,10 +65,15 @@ lab/
 - **ЛР 6** собрана: Spring Boot-проект, GET-эндпоинты, Swagger.
 - **ЛР 7** собрана: добавлены `MedicineRequest` (record), `POST /medicines` (201 + Location), `PUT /medicines/{id}` (200/404), `DELETE /medicines/{id}` (204/404), Swagger-аннотации, полный отчёт.
 - **ЛР 8** собрана: `MedicineService` (`@Service`), внедрение зависимости в контроллер, коды 400 на неверные POST/PUT, действие `POST /medicines/{id}/sell?count=…`, папка Postman «ЛР 8», отчёт и полная документация.
+- **ЛР 9** собрана: краткие ответы `MedicineShort` в списках, подробные `MedicineDetails` с `totalValue`, все 400/404 как `{"error": "…"}`, статистика объектом, папка Postman «ЛР 9», отчёт.
+- **ЛР 10** собрана: аптеки `Pharmacy`, связь `pharmacyId`, запрос связи `GET /pharmacies/{id}/medicines`, DELETE аптеки (доп.), тесты, коллекция «ЛР 6»–«ЛР 10», отчёт для сдачи.
+- **Фронтенд** переписан под ЛР 10: аптеки, этикетка лекарства, продажа, палитра команд `Ctrl+K`, автообновление.
 
 ## Переход между лабами
 
 ЛР 5 → проверка учебного сервера через Postman.  
 ЛР 6 → свой Spring Boot-сервер на `http://localhost:8080`, только GET.  
 ЛР 7 → тот же сервер, добавляются POST/PUT/DELETE.  
-ЛР 8+ → продолжение развития одного сервера и одной коллекции Postman до ЛР 10.
+ЛР 8 → сервис `@Service` и правила модели.  
+ЛР 9 → DTO: краткие и подробные ответы, сообщения об ошибках.  
+ЛР 10 → вторая сущность и связь; сдаётся весь проект ЛР 6–10 (`lab/lr10`).

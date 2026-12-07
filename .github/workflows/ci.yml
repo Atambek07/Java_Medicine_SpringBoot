@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    name: Spring Boot (ЛР 9, ЛР 10)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: ЛР 10 — тесты MockMvc
+        run: mvn -B -q test
+        working-directory: lab/lr10
+
+      - name: Сборка ЛР 9 и ЛР 10
+        run: |
+          (cd lab/lr9 && mvn -B -q package -DskipTests)
+          (cd lab/lr10 && mvn -B -q package -DskipTests)
+
+      - name: Коллекции Postman на живых серверах
+        run: |
+          java -jar lab/lr9/target/pharmacy-1.0.0.jar --server.port=8091 > lr9.log 2>&1 &
+          java -jar lab/lr10/target/pharmacy-1.0.0.jar --server.port=8092 > lr10.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf localhost:8091/hello > /dev/null && curl -sf localhost:8092/hello > /dev/null && break
+            sleep 1
+          done
+          python3 lab/lr9/scripts/run_collection.py http://localhost:8091
+          python3 lab/lr10/scripts/run_collection.py http://localhost:8092
+
+  frontend:
+    name: Фронтенд (React + Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: lab/frontend/package-lock.json
+      - run: npm ci
+      - name: Проверка типов и сборка
+        run: npm run build

@@ -1,53 +1,53 @@
-import type { Medicine } from '../types.ts';
+import { useState } from 'react';
+import { Dialog, FormError } from './Dialog';
+import { errorText } from '../api/client.ts';
 
-interface ConfirmDialogProps {
+interface Props {
   open: boolean;
-  medicine: Medicine | null;
-  onConfirm: () => void;
+  title: string;
+  text: string;
+  action: string;
+  onConfirm: () => Promise<unknown>;
   onClose: () => void;
 }
 
-export function ConfirmDialog({
-  open,
-  medicine,
-  onConfirm,
-  onClose,
-}: ConfirmDialogProps) {
-  if (!open) return null;
+/** Подтверждение удаления; ошибку сервера (например, 400 для аптеки с лекарствами) показывает в окне. */
+export function ConfirmDialog({ open, title, text, action, onConfirm, onClose }: Props) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const close = () => {
+    setError(null);
+    onClose();
+  };
+
+  const confirm = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await onConfirm();
+      close();
+    } catch (caught) {
+      setError(errorText(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="presentation">
-      <div
-        className="modal modal--confirm"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <h2 id="confirm-dialog-title" className="modal__title">
-          Удалить лекарство?
-        </h2>
-        <p className="confirm__message">
-          Лекарство <strong>{medicine ? medicine.name : ''}</strong> будет
-          удалено без возможности восстановления.
-        </p>
-        <div className="modal__actions">
-          <button type="button" className="button button--ghost" onClick={onClose}>
+    <Dialog open={open} title={title} onClose={close}>
+      <div className="form">
+        <p className="confirm__text">{text}</p>
+        <FormError message={error} />
+        <footer className="form__actions">
+          <button type="button" className="btn btn--ghost" onClick={close} data-autofocus>
             Отмена
           </button>
-          <button type="button" className="button button--delete" onClick={onConfirm}>
-            Удалить
+          <button type="button" className="btn btn--danger" onClick={confirm} disabled={busy}>
+            {action}
           </button>
-        </div>
-        <button
-          type="button"
-          className="modal__close"
-          onClick={onClose}
-          aria-label="Закрыть"
-        >
-          ×
-        </button>
+        </footer>
       </div>
-    </div>
+    </Dialog>
   );
 }

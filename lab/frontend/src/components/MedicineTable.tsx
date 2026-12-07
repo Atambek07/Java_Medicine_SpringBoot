@@ -1,92 +1,112 @@
-import {
-  formatMoney,
-  formatPrescription,
-  formatPrice,
-  formatQuantity,
-} from '../utils/format.ts';
-import type { Medicine } from '../types.ts';
+import { useMemo, useState } from 'react';
+import type { MedicineDetails } from '../types.ts';
+import { formatInt, formatMoney, LOW_STOCK } from '../utils/format.ts';
 
-interface MedicineTableProps {
-  medicines: ReadonlyArray<Medicine>;
-  onSell: (medicine: Medicine) => void;
-  onEdit: (medicine: Medicine) => void;
-  onDelete: (medicine: Medicine) => void;
+type SortKey = 'name' | 'pharmacy' | 'price' | 'quantity' | 'totalValue';
+
+interface Props {
+  medicines: MedicineDetails[];
+  selectedId: number | null;
+  onSelect: (id: number) => void;
+  onSell: (m: MedicineDetails) => void;
 }
 
-export function MedicineTable({
-  medicines,
-  onSell,
-  onEdit,
-  onDelete,
-}: MedicineTableProps) {
+const COLUMNS: { key: SortKey; label: string; numeric?: boolean }[] = [
+  { key: 'name', label: 'Лекарство' },
+  { key: 'pharmacy', label: 'Аптека' },
+  { key: 'price', label: 'Цена', numeric: true },
+  { key: 'quantity', label: 'Остаток', numeric: true },
+  { key: 'totalValue', label: 'На сумму', numeric: true },
+];
+
+export function stockLevel(q: number): 'empty' | 'low' | 'ok' {
+  return q === 0 ? 'empty' : q < LOW_STOCK ? 'low' : 'ok';
+}
+
+export function MedicineTable({ medicines, selectedId, onSelect, onSell }: Props) {
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'name', dir: 1 });
+
+  const rows = useMemo(() => {
+    const copy = [...medicines];
+    copy.sort((a, b) => {
+      const x = a[sort.key];
+      const y = b[sort.key];
+      const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ru');
+      return c * sort.dir;
+    });
+    return copy;
+  }, [medicines, sort]);
+
+  const maxQty = Math.max(1, ...medicines.map((m) => m.quantity));
+
+  const toggle = (key: SortKey) =>
+    setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }));
+
   return (
-    <div className="table-wrap" role="region" aria-label="Таблица лекарств">
-      <table
-        id="medicines-table"
-        role="grid"
-        aria-label="Список лекарств на складе"
-      >
-        <thead>
-          <tr>
-            <th scope="col">ID</th>
-            <th scope="col">Название</th>
-            <th scope="col">Производитель</th>
-            <th scope="col">Цена</th>
-            <th scope="col">Остаток</th>
-            <th scope="col">Стоимость позиции</th>
-            <th scope="col">По рецепту</th>
-            <th scope="col">Действия</th>
-          </tr>
-        </thead>
-        <tbody>
-          {medicines.length === 0 ? null : (
-            medicines.map((medicine) => (
-              <tr key={medicine.id}>
-                <td data-label="ID">{medicine.id}</td>
-                <td data-label="Название">{medicine.name}</td>
-                <td data-label="Производитель">{medicine.manufacturer}</td>
-                <td data-label="Цена">{formatPrice(medicine.price)}</td>
-                <td data-label="Остаток">{formatQuantity(medicine.quantity)}</td>
-                <td data-label="Стоимость позиции">
-                  {formatMoney(medicine.price * medicine.quantity)}
-                </td>
-                <td data-label="По рецепту">
-                  {formatPrescription(medicine.prescription)}
-                </td>
-                <td data-label="Действия">
-                  <div className="actions">
-                    <button
-                      type="button"
-                      className="button button--small button--sell"
-                      onClick={() => onSell(medicine)}
-                      disabled={medicine.quantity === 0}
-                      aria-label={`Продать ${medicine.name}`}
-                    >
-                      Продать
-                    </button>
-                    <button
-                      type="button"
-                      className="button button--small"
-                      onClick={() => onEdit(medicine)}
-                      aria-label={`Изменить ${medicine.name}`}
-                    >
-                      Изменить
-                    </button>
-                    <button
-                      type="button"
-                      className="button button--small button--delete"
-                      onClick={() => onDelete(medicine)}
-                      aria-label={`Удалить ${medicine.name}`}
-                    >
-                      Удалить
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+    <table className="stock">
+      <thead>
+        <tr>
+          {COLUMNS.map((c) => (
+            <th
+              key={c.key}
+              className={c.numeric ? 'num' : ''}
+              aria-sort={sort.key === c.key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
+            >
+              <button type="button" onClick={() => toggle(c.key)}>
+                {c.label}
+                <span className="sort-mark" aria-hidden="true">
+                  {sort.key === c.key ? (sort.dir === 1 ? '▲' : '▼') : ''}
+                </span>
+              </button>
+            </th>
+          ))}
+          <th className="actions-col">
+            <span className="sr-only">Действия</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((m) => {
+          const level = stockLevel(m.quantity);
+          return (
+            <tr
+              key={m.id}
+              className={m.id === selectedId ? 'is-selected' : ''}
+              onClick={() => onSelect(m.id)}
+              data-id={m.id}
+            >
+              <td>
+                <button type="button" className="stock__name" onClick={() => onSelect(m.id)}>
+                  {m.name}
+                </button>
+                <span className="stock__maker">{m.manufacturer}</span>
+              </td>
+              <td className="stock__pharmacy">{m.pharmacy}</td>
+              <td className="num">{formatMoney(m.price)}</td>
+              <td className="num">
+                <span className={`gauge gauge--${level}`}>
+                  <span className="gauge__bar" style={{ width: `${(m.quantity / maxQty) * 100}%` }} />
+                </span>
+                <span className={`qty qty--${level}`}>{formatInt(m.quantity)}</span>
+              </td>
+              <td className="num">{formatMoney(m.totalValue)}</td>
+              <td className="actions-col">
+                <button
+                  type="button"
+                  className="btn btn--small"
+                  disabled={m.quantity === 0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSell(m);
+                  }}
+                >
+                  Продать
+                </button>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }

@@ -87,3 +87,17 @@ export async function request<T>(
 
   return parsed as T;
 }
+
+/**
+ * Текст ошибки для человека. С ЛР 9 сервер присылает {"error": "…"} —
+ * показываем его как есть; иначе — понятная замена по коду.
+ */
+export function errorText(error: unknown): string {
+  if (error instanceof ApiError) {
+    const body = error.body as { error?: unknown } | undefined;
+    if (body && typeof body.error === 'string') return body.error;
+    if (error.status === 0) return 'Сервер не отвечает. Запустите lab/lr10: mvn spring-boot:run';
+    return `Сервер ответил кодом ${error.status}`;
+  }
+  return error instanceof Error ? error.message : 'Неизвестная ошибка';
+}
