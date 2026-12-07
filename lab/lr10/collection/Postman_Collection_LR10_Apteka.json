@@ -1,0 +1,1813 @@
+{
+  "info": {
+    "_postman_id": "3ce555ba-f7d7-5221-9754-4da9a63820e5",
+    "name": "ЛР 10. Аптека API (ЛР 6–10)",
+    "description": "Вариант 1 — Medicine. Папки «ЛР 6»–«ЛР 10». Запускать по порядку на свежезапущенном сервере: Collection Runner или `npx newman run <файл>`. В каждом запросе есть тесты (вкладка Tests).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "ЛР 6 — GET",
+      "item": [
+        {
+          "name": "GET /hello",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hello",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hello"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Все лекарства",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"5 лекарств\", () => pm.expect(pm.response.json()).to.have.length(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Поиск по производителю (Фармак)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines?manufacturer=Фармак",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ],
+              "query": [
+                {
+                  "key": "manufacturer",
+                  "value": "Фармак"
+                }
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Найдено 2\", () => pm.expect(pm.response.json().map(m => m.id)).to.eql([1, 3]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Одно лекарство (id 2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "2"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ибупрофен\", () => pm.expect(pm.response.json().name).to.eql(\"Ибупрофен\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Несуществующее лекарство (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "10"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Стоимость склада",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "stats"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Стоимость склада 19450\", () => pm.expect(pm.response.json().totalStockValue).to.eql(19450));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Количество лекарств",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "count"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"5\", () => pm.expect(pm.response.json()).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ЛР 7 — POST/PUT/DELETE",
+      "item": [
+        {
+          "name": "Создать лекарство (201 + Location)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Цитрамон\",\n    \"manufacturer\": \"Фармстандарт\",\n    \"price\": 25.0,\n    \"quantity\": 40,\n    \"pharmacyId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Есть Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "pm.collectionVariables.set(\"newId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Изменить созданное (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/{{newId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "{{newId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Цитрамон П\",\n    \"manufacturer\": \"Фармстандарт\",\n    \"price\": 30.0,\n    \"quantity\": 35,\n    \"pharmacyId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Цена 30\", () => pm.expect(pm.response.json().price).to.eql(30));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Изменить несуществующее (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/99",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "99"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Цитрамон\",\n    \"manufacturer\": \"Фармстандарт\",\n    \"price\": 30.0,\n    \"quantity\": 35,\n    \"pharmacyId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удалить созданное (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/{{newId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "{{newId}}"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удалить повторно (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/{{newId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "{{newId}}"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ЛР 8 — сервис и правила",
+      "item": [
+        {
+          "name": "POST: пустое название (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"\",\n    \"manufacturer\": \"Фармак\",\n    \"price\": 10.0,\n    \"quantity\": 5,\n    \"pharmacyId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST: отрицательная цена (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Анальгин\",\n    \"manufacturer\": \"Фармак\",\n    \"price\": -5.0,\n    \"quantity\": 5,\n    \"pharmacyId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT: пустой производитель (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "3"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Амоксициллин\",\n    \"manufacturer\": \"\",\n    \"price\": 120.0,\n    \"quantity\": 30,\n    \"pharmacyId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Стоимость до продажи",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "stats"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Стоимость склада 19450\", () => pm.expect(pm.response.json().totalStockValue).to.eql(19450));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Продать 10 упаковок (200)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/1/sell?count=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "1",
+                "sell"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Осталось 80\", () => pm.expect(pm.response.json().quantity).to.eql(80));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Стоимость после продажи",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "stats"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Стоимость склада 19000\", () => pm.expect(pm.response.json().totalStockValue).to.eql(19000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Продать больше, чем есть (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/1/sell?count=1000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "1",
+                "sell"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "1000"
+                }
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Продать 0 (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/1/sell?count=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "1",
+                "sell"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Продать у несуществующего (404)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/99/sell?count=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "99",
+                "sell"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Продать без count (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/1/sell",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "1",
+                "sell"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Количество не изменилось",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "count"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"5\", () => pm.expect(pm.response.json()).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ЛР 9 — DTO и сообщения об ошибках",
+      "item": [
+        {
+          "name": "Список — краткие ответы",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Только id, name, price\", () => pm.expect(Object.keys(pm.response.json()[0])).to.eql([\"id\", \"name\", \"price\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Один объект — подробный ответ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "2"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "const m = pm.response.json();",
+                  "pm.test(\"Все поля и totalValue\", () => pm.expect(m).to.include.all.keys(\"id\", \"name\", \"manufacturer\", \"price\", \"quantity\", \"prescription\", \"totalValue\"));",
+                  "pm.test(\"Аптека в ответе\", () => pm.expect(pm.response.json()).to.have.property(\"pharmacy\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Несуществующий id (404 с сообщением)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "10"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Сообщение: Лекарство с id 10 не найдено\", () => pm.expect(pm.response.json().error).to.eql(\"Лекарство с id 10 не найдено\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST: пустое название",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"\",\n    \"manufacturer\": \"Фармак\",\n    \"price\": 10.0,\n    \"quantity\": 5,\n    \"pharmacyId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сообщение: Название не может быть пустым\", () => pm.expect(pm.response.json().error).to.eql(\"Название не может быть пустым\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST: пустой производитель",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Анальгин\",\n    \"manufacturer\": \"\",\n    \"price\": 10.0,\n    \"quantity\": 5,\n    \"pharmacyId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сообщение: Производитель не может быть пустым\", () => pm.expect(pm.response.json().error).to.eql(\"Производитель не может быть пустым\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST: отрицательная цена",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Анальгин\",\n    \"manufacturer\": \"Фармак\",\n    \"price\": -5.0,\n    \"quantity\": 5,\n    \"pharmacyId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сообщение: Цена не может быть отрицательной\", () => pm.expect(pm.response.json().error).to.eql(\"Цена не может быть отрицательной\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST: отрицательное количество",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Анальгин\",\n    \"manufacturer\": \"Фармак\",\n    \"price\": 10.0,\n    \"quantity\": -1,\n    \"pharmacyId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сообщение: Количество не может быть отрицательным\", () => pm.expect(pm.response.json().error).to.eql(\"Количество не может быть отрицательным\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Неудачное действие: лекарства не хватает",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/4/sell?count=500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "4",
+                "sell"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "500"
+                }
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сообщение начинается с «Лекарства не хватает»\", () => pm.expect(pm.response.json().error).to.include(\"Лекарства не хватает\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Метод-расчёт totalValue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "2"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test(\"totalValue = price * quantity\", () => pm.expect(d.totalValue).to.eql(d.price * d.quantity));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удалить несуществующее (404 с сообщением)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "10"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Сообщение: Лекарство с id 10 не найдено\", () => pm.expect(pm.response.json().error).to.eql(\"Лекарство с id 10 не найдено\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Статистика объектом",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "stats"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ключ totalStockValue\", () => pm.expect(pm.response.json()).to.have.property(\"totalStockValue\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ЛР 10 — аптеки и связь",
+      "item": [
+        {
+          "name": "Все аптеки",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"3 аптеки\", () => pm.expect(pm.response.json()).to.have.length(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Одна аптека",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies",
+                "1"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Неман\", () => pm.expect(pm.response.json().name).to.eql(\"Неман\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Несуществующая аптека (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies/9",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies",
+                "9"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Сообщение: Аптека с id 9 не найдена\", () => pm.expect(pm.response.json().error).to.eql(\"Аптека с id 9 не найдена\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Запрос связи: лекарства аптеки 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies/1/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies",
+                "1",
+                "medicines"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Лекарства 1, 2, 3\", () => pm.expect(pm.response.json().map(m => m.id)).to.eql([1, 2, 3]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Запрос связи: аптека без лекарств",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies/3/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies",
+                "3",
+                "medicines"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Пустой массив\", () => pm.expect(pm.response.json()).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Запрос связи: нет аптеки (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies/9/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies",
+                "9",
+                "medicines"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Сообщение: Аптека с id 9 не найдена\", () => pm.expect(pm.response.json().error).to.eql(\"Аптека с id 9 не найдена\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST аптеки: пустое название (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"\",\n    \"address\": \"Ош, ул. Ленина, 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сообщение: Название аптеки не может быть пустым\", () => pm.expect(pm.response.json().error).to.eql(\"Название аптеки не может быть пустым\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST аптеки: пустой адрес (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Аптека Плюс\",\n    \"address\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сообщение: Адрес аптеки не может быть пустым\", () => pm.expect(pm.response.json().error).to.eql(\"Адрес аптеки не может быть пустым\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST аптеки (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Аптека Плюс\",\n    \"address\": \"Ош, ул. Ленина, 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Есть Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "pm.collectionVariables.set(\"pharmacyId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST лекарства: нет аптеки 9 (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Цитрамон\",\n    \"manufacturer\": \"Фармстандарт\",\n    \"price\": 25.0,\n    \"quantity\": 40,\n    \"pharmacyId\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сообщение: Аптека с id 9 не найдена\", () => pm.expect(pm.response.json().error).to.eql(\"Аптека с id 9 не найдена\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST лекарства без pharmacyId (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Цитрамон\",\n    \"manufacturer\": \"Фармстандарт\",\n    \"price\": 25.0,\n    \"quantity\": 40\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сообщение: Аптека с id 0 не найдена\", () => pm.expect(pm.response.json().error).to.eql(\"Аптека с id 0 не найдена\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST лекарства в новую аптеку (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Цитрамон\",\n    \"manufacturer\": \"Фармстандарт\",\n    \"price\": 25.0,\n    \"quantity\": 40,\n    \"pharmacyId\": {{pharmacyId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"linkedId\", pm.response.json().id);",
+                  "pm.test(\"Аптека Плюс\", () => pm.expect(pm.response.json().pharmacy).to.eql(\"Аптека Плюс\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Запрос связи: лекарства новой аптеки",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies/{{pharmacyId}}/medicines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies",
+                "{{pharmacyId}}",
+                "medicines"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Одно лекарство\", () => pm.expect(pm.response.json()).to.have.length(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT лекарства: нет аптеки 9 (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medicines/{{linkedId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medicines",
+                "{{linkedId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Цитрамон\",\n    \"manufacturer\": \"Фармстандарт\",\n    \"price\": 25.0,\n    \"quantity\": 40,\n    \"pharmacyId\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сообщение: Аптека с id 9 не найдена\", () => pm.expect(pm.response.json().error).to.eql(\"Аптека с id 9 не найдена\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE аптеки с лекарствами (400)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies",
+                "1"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Сообщение начинается с «Нельзя удалить аптеку»\", () => pm.expect(pm.response.json().error).to.include(\"Нельзя удалить аптеку\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE пустой аптеки (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pharmacies/3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pharmacies",
+                "3"
+              ]
+            }
+          },
+          "description": "",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Код 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "newId",
+      "value": ""
+    },
+    {
+      "key": "pharmacyId",
+      "value": ""
+    },
+    {
+      "key": "linkedId",
+      "value": ""
+    }
+  ]
+}
