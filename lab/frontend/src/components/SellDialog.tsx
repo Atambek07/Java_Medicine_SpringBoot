@@ -70,7 +70,7 @@ function Fields({ medicine, onSell, onClose }: Props & { medicine: MedicineDetai
         <button type="button" className="btn btn--ghost" onClick={onClose}>
           Отмена
         </button>
-        <button type="submit" className="btn btn--primary" disabled={busy || count === ''}>
+        <button type="submit" className="btn btn--primary" disabled={busy || !valid}>
           Продать
         </button>
       </footer>

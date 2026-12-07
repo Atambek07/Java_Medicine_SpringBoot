@@ -1115,6 +1115,13 @@ kbd {
   }
 }
 
+/* на тач-экранах нет hover — кнопка удаления аптеки видна всегда */
+@media (hover: none) {
+  .rail__delete {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

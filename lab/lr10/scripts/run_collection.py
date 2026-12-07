@@ -2,7 +2,7 @@
 """Прогон коллекции Postman на живом сервере без Postman и без зависимостей.
 
 Запросы выполняются по порядку (как Collection Runner); для каждого
-сверяется код ответа из теста pm.response.to.have.status(N) и текст
+сверяются код ответа из теста pm.response.to.have.status(N) и текст
 {"error": "…"}, если тест его проверяет. Переменные (newId, pharmacyId,
 linkedId) берутся из ответов, как в Postman.
 
@@ -44,8 +44,8 @@ def main() -> int:
                     code, text = resp.status, resp.read().decode()
             except urllib.error.HTTPError as e:
                 code, text = e.code, e.read().decode()
-            except urllib.error.URLError as e:
-                print(f"  Сервер {BASE} недоступен: {e.reason}")
+            except (urllib.error.URLError, OSError) as e:
+                print(f"  Сервер {BASE} недоступен: {getattr(e, 'reason', e)}")
                 return 2
 
             script = "\n".join(item["event"][0]["script"]["exec"])

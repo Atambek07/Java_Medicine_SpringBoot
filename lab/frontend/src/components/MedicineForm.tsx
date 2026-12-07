@@ -25,6 +25,12 @@ export function MedicineForm(props: Props) {
   );
 }
 
+function toNumber(s: string): number | null {
+  const t = s.replace(/\s/g, '').replace(',', '.');
+  const n = Number(t);
+  return t === '' || !Number.isFinite(n) ? null : n;
+}
+
 function Fields({ medicine, pharmacies, defaultPharmacyId, onSave, onClose }: Props) {
   const [name, setName] = useState(medicine?.name ?? '');
   const [manufacturer, setManufacturer] = useState(medicine?.manufacturer ?? '');
@@ -38,14 +44,22 @@ function Fields({ medicine, pharmacies, defaultPharmacyId, onSave, onClose }: Pr
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    // Формат числа проверяем здесь (иначе '' ушло бы как 0, 'abc' — как null),
+    // а правила (цена >= 0, аптека есть) — только сервер.
+    const priceNum = toNumber(price);
+    const quantityNum = toNumber(quantity);
+    if (priceNum === null || quantityNum === null || !Number.isInteger(quantityNum)) {
+      setError(priceNum === null ? 'Цена должна быть числом, например 25 или 25,5' : 'Упаковок — целое число');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       await onSave({
         name,
         manufacturer,
-        price: Number(price.replace(',', '.')),
-        quantity: Number(quantity),
+        price: priceNum,
+        quantity: quantityNum,
         pharmacyId: Number(pharmacyId),
       });
       onClose();

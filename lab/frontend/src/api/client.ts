@@ -96,7 +96,8 @@ export function errorText(error: unknown): string {
   if (error instanceof ApiError) {
     const body = error.body as { error?: unknown } | undefined;
     if (body && typeof body.error === 'string') return body.error;
-    if (error.status === 0) return 'Сервер не отвечает. Запустите lab/lr10: mvn spring-boot:run';
+    // 0 — нет сети; 502–504 — Vite-прокси не достучался до Spring Boot
+    if ([0, 502, 503, 504].includes(error.status) || (error.status === 500 && !body?.error)) return 'Сервер не отвечает. Запустите lab/lr10: mvn spring-boot:run';
     return `Сервер ответил кодом ${error.status}`;
   }
   return error instanceof Error ? error.message : 'Неизвестная ошибка';

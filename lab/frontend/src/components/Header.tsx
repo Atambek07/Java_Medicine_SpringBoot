@@ -35,7 +35,7 @@ export function Header({ online, updatedAt, onRefresh, onPalette }: Props) {
         title="Обновить сейчас (R)"
       >
         <span className="status__dot" aria-hidden="true" />
-        {online ? `API на связи, ${ago(updatedAt, now)}` : 'API не отвечает'}
+        {!online ? 'API не отвечает' : updatedAt ? `API на связи, ${ago(updatedAt, now)}` : 'Подключение к API…'}
       </button>
       <button type="button" className="palette-btn" onClick={onPalette}>
         Команды <kbd>Ctrl</kbd>

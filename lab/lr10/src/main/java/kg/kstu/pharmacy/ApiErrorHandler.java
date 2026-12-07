@@ -2,6 +2,7 @@ package kg.kstu.pharmacy;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -50,6 +51,13 @@ public class ApiErrorHandler {
     public ResponseEntity<ErrorResponse> wrongMethod(HttpRequestMethodNotSupportedException e) {
         return ResponseEntity.status(405)
                 .body(new ErrorResponse("Метод " + e.getMethod() + " для этого адреса не поддерживается"));
+    }
+
+    /** Тело не JSON, например Content-Type: text/plain. */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> wrongMediaType(HttpMediaTypeNotSupportedException e) {
+        return ResponseEntity.status(415)
+                .body(new ErrorResponse("Тело запроса должно быть JSON (Content-Type: application/json)"));
     }
 
     private ResponseEntity<ErrorResponse> bad(String message) {

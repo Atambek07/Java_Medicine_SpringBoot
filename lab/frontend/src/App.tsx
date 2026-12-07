@@ -21,7 +21,11 @@ type Confirm =
 /** Выгрузка текущей таблицы в CSV (Excel открывает UTF-8 с BOM). */
 function downloadCsv(rows: MedicineDetails[]) {
   const head = ['id', 'Название', 'Производитель', 'Цена', 'Упаковок', 'На сумму', 'Аптека'];
-  const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  // Защита от формул Excel (=, +, -, @) и десятичная запятая для русского Excel.
+  const esc = (v: string | number) => {
+    const s = typeof v === 'number' ? String(v).replace('.', ',') : /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
   const lines = rows.map((m) =>
     [m.id, m.name, m.manufacturer, m.price, m.quantity, m.totalValue, m.pharmacy].map(esc).join(';'),
   );
@@ -31,8 +35,10 @@ function downloadCsv(rows: MedicineDetails[]) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `склад-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.append(a);
   a.click();
-  URL.revokeObjectURL(a.href);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function readHash(): number | null {
@@ -71,7 +77,14 @@ export default function App() {
     if (selectedId !== null && medicines.length > 0 && !selected) setSelectedId(null);
   }, [medicines, selected, selectedId]);
 
-  const openCreate = useCallback(() => setForm({ open: true, medicine: null }), []);
+  const openCreate = useCallback(() => {
+    if (pharmacies.length === 0) {
+      toast('Сначала добавьте аптеку: лекарство должно к ней относиться', 'info');
+      setPharmacyFormOpen(true);
+      return;
+    }
+    setForm({ open: true, medicine: null });
+  }, [pharmacies.length]);
   const openEdit = useCallback((m: MedicineDetails) => setForm({ open: true, medicine: m }), []);
 
   /** Перейти по строкам таблицы в том порядке, в котором они видны (с учётом сортировки). */
@@ -89,36 +102,31 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      // e.code — физическая клавиша: работает в любой раскладке (Ctrl+Л = Ctrl+K)
+      if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
         e.preventDefault();
         setPaletteOpen((o) => !o);
         return;
       }
       if (anyDialog || isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
-      const key = e.key.toLowerCase();
+      const key = e.key === 'Delete' || e.key === 'Escape' || e.key.startsWith('Arrow') ? e.key.toLowerCase() : e.code;
       const actions: Record<string, () => void> = {
-        '/': () => searchRef.current?.focus(),
-        n: openCreate,
-        т: openCreate,
-        p: () => setPharmacyFormOpen(true),
-        з: () => setPharmacyFormOpen(true),
-        r: () => void store.reload(),
-        к: () => void store.reload(),
-        j: () => step(1),
-        о: () => step(1),
+        Slash: () => searchRef.current?.focus(),
+        Period: () => searchRef.current?.focus(), // «/» в русской раскладке
+        KeyN: openCreate,
+        KeyP: () => setPharmacyFormOpen(true),
+        KeyR: () => void store.reload(),
+        KeyJ: () => step(1),
         arrowdown: () => step(1),
-        k: () => step(-1),
-        л: () => step(-1),
+        KeyK: () => step(-1),
         arrowup: () => step(-1),
         escape: () => setSelectedId(null),
       };
       if (selected) {
         const sell = () => selected.quantity > 0 && setSelling(selected);
         Object.assign(actions, {
-          s: sell,
-          ы: sell,
-          e: () => openEdit(selected),
-          у: () => openEdit(selected),
+          KeyS: sell,
+          KeyE: () => openEdit(selected),
           delete: () => setConfirm({ kind: 'medicine', item: selected }),
         });
       }
@@ -158,12 +166,12 @@ export default function App() {
   }, [medicines, openCreate, pharmacies, setFilters, store, visible]);
 
   const filtered = filters.manufacturer.trim() !== '' || filters.pharmacyId !== null;
-  const firstLoad = store.loading && medicines.length === 0;
+  const firstLoad = store.updatedAt === null; // пока нет ни одного ответа — скелет, а не «пусто»
 
   return (
     <div className={`app ${selected ? 'has-label' : ''}`}>
       <Header
-        online={store.error === null && store.updatedAt !== null}
+        online={store.error === null}
         updatedAt={store.updatedAt}
         onRefresh={() => void store.reload()}
         onPalette={() => setPaletteOpen(true)}
@@ -217,9 +225,11 @@ export default function App() {
 
         <div className="table-wrap">
           {firstLoad ? (
+            store.error ? null : (
             <div className="skeleton" aria-busy="true" aria-label="Загрузка">
               {Array.from({ length: 5 }, (_, i) => <span key={i} />)}
             </div>
+            )
           ) : visible.length === 0 ? (
             <div className="empty">
               {filtered ? (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/pharmacy.ts';
-import { errorText } from '../api/client.ts';
+import { ApiError, errorText } from '../api/client.ts';
 import type { MedicineDetails, MedicineRequest, Pharmacy, PharmacyRequest } from '../types.ts';
 
 /** Автообновление: раз в 15 с, только пока вкладка видна. */
@@ -47,9 +47,19 @@ export function usePharmacy() {
         api.medicines.stats(),
         api.medicines.count(),
         manufacturer.trim() ? api.medicines.list(manufacturer.trim()) : null,
-        pharmacyId !== null ? api.pharmacies.medicines(pharmacyId).catch(() => null) : null,
+        // 404 — аптеку удалили: фильтр сбрасывается ниже; остальные ошибки идут в баннер
+        pharmacyId !== null ? api.pharmacies.medicines(pharmacyId).catch((e) => {
+          if (e instanceof ApiError && e.status === 404) return null;
+          throw e;
+        }) : null,
       ]);
-      const details = await Promise.all(all.map((m) => api.medicines.get(m.id)));
+      // Лекарство могли удалить между списком и подробным запросом — такие пропускаем.
+      const settled = await Promise.allSettled(all.map((m) => api.medicines.get(m.id)));
+      const details: MedicineDetails[] = [];
+      for (const r of settled) {
+        if (r.status === 'fulfilled') details.push(r.value);
+        else if (!(r.reason instanceof ApiError && r.reason.status === 404)) throw r.reason;
+      }
       if (my !== generation.current) return;
 
       let ids = null as Set<number> | null;

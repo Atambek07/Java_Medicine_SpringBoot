@@ -57,7 +57,7 @@ export function MedicineLabel({ medicine, onClose, onSell, onEdit, onDelete }: P
           </div>
         </dl>
         <div className="label__cut" aria-hidden="true" />
-        <p className="label__total-caption">Стоимость остатка, totalValue</p>
+        <p className="label__total-caption">Стоимость остатка</p>
         <p className="label__total">{formatMoney(medicine.totalValue)}</p>
       </div>
       <div className="label__actions">
