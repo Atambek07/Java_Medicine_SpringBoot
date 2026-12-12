@@ -170,4 +170,15 @@ class PharmacyApiTest {
         mvc.perform(delete("/pharmacies/3")).andExpect(status().isNoContent());
         mvc.perform(delete("/pharmacies/3")).andExpect(status().isNotFound());
     }
+
+    /* ---------- Релиз: сайт с того же сервера ---------- */
+
+    @Test
+    void release_siteServedAndApiStillJson404() throws Exception {
+        mvc.perform(get("/")).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
+        mvc.perform(get("/index.html")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("<div id=\"root\">")));
+        mvc.perform(get("/nope")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error", containsString("не найден")));
+    }
 }

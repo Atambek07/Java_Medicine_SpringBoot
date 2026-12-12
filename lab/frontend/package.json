@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "npm run typecheck && vite build",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:release": "npm run typecheck && VITE_API_BASE_URL= vite build --outDir ../lr10/src/main/resources/static --emptyOutDir"
   },
   "dependencies": {
     "react": "^19.3.1",

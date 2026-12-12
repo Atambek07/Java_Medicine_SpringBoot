@@ -29,6 +29,16 @@ mvn spring-boot:run        # или PharmacyApplication в IntelliJ
 
 Swagger UI: `http://localhost:8080/swagger-ui.html`.
 
+### Релиз: сервер + сайт одним jar
+
+```bash
+cd lab/frontend && npm ci && npm run build:release   # сайт → src/main/resources/static
+cd ../lr10 && mvn package && java -jar target/pharmacy-1.0.0.jar
+```
+
+Сайт «Аптечный склад»: `http://localhost:8080/` — весь функционал API (аптеки, лекарства,
+продажа, изменение, удаление, фильтр). Подробнее — раздел «Релиз» в отчёте.
+
 ## Все эндпоинты проекта
 
 | Метод | Путь | Успех | Ошибки | ЛР |
@@ -57,7 +67,7 @@ Swagger UI: `http://localhost:8080/swagger-ui.html`.
 ## Проверка
 
 ```bash
-mvn test                                    # 8/8 тестов
+mvn test                                    # 9/9 тестов
 python3 scripts/run_collection.py           # 50/50 PASS на свежем сервере
 ```
 
